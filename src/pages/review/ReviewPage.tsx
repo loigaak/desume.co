@@ -1,5 +1,5 @@
 import { CheckCircleIcon } from "@heroicons/react/24/solid";
-import { useContextResume } from "../../AppShell";
+import { useContextResume, useUserContext } from "../../App";
 import Card from "../../common/components/Card";
 import ErrorBox from "../../common/components/ErrorBox";
 import SecondaryButton from "../../common/components/SecondaryButton";
@@ -29,6 +29,7 @@ const WritingStyleSection: React.FC<{
   onApply: (correction: Correction) => void;
 }> = (props) => {
   const { review, isLoading, error } = useReview();
+  const userContext = useUserContext(); // Get user context
 
   if (isLoading) {
     return (
@@ -41,6 +42,17 @@ const WritingStyleSection: React.FC<{
       return (
         <div className="px-6">
           <ErrorBox title="Failed to load data." body={error} />
+        </div>
+      );
+    }
+
+    if (!userContext.isProMember) {
+      return (
+        <div className="px-6 py-4 text-center text-gray-600">
+          <p className="text-base mb-4">Upgrade to Pro to unlock AI-powered writing style improvements.</p>
+          <button className="mt-4 block w-full py-2 px-4 border border-transparent rounded-md shadow-sm text-base font-medium text-white bg-purple-600 hover:bg-purple-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-purple-500">
+            Get Pro for $23
+          </button>
         </div>
       );
     }
@@ -77,15 +89,21 @@ const WritingStyleSection: React.FC<{
       <div>
         <h3 className="px-6 flex items-center gap-3">
           <span className="text-xl font-semibold">Writing style</span>
-          {review && review.corrections.length > 0 ? (
-            <span className="py-1 px-3 rounded-full text-white text-sm font-semibold bg-sky-500">
-              {review.corrections.length} improvements
-            </span>
+          {userContext.isProMember ? (
+            review && review.corrections.length > 0 ? (
+              <span className="py-1 px-3 rounded-full text-white text-sm font-semibold bg-sky-500">
+                {review.corrections.length} improvements
+              </span>
+            ) : (
+              <CheckCircleIcon
+                className="h-7 w-7 text-emerald-500"
+                aria-hidden="true"
+              />
+            )
           ) : (
-            <CheckCircleIcon
-              className="h-7 w-7 text-emerald-500"
-              aria-hidden="true"
-            />
+            <span className="py-1 px-3 rounded-full text-white text-sm font-semibold bg-purple-600">
+              Pro Feature
+            </span>
           )}
         </h3>
 
